@@ -5,6 +5,7 @@ import com.planner.planner.dto.TaskRequest;
 import com.planner.planner.dto.TaskResponse;
 import com.planner.planner.entity.User;
 import com.planner.planner.service.TaskService;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -24,6 +25,7 @@ public class TaskController {
         this.userRepository = userRepository;
     }
 
+    @Transactional
     @GetMapping
     public List<TaskResponse> list(Principal principal) {
         return  taskService.findAllAssignedTo(principal.getName()).stream().map(TaskResponse::from).toList();

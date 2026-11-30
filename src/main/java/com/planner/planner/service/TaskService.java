@@ -57,17 +57,11 @@ public class TaskService {
     public void add(String title, String description, String userEmail, Instant startDate, Instant endDate, User assignUser) {
 
         if (assignUser == null) {
-            System.out.println("assign null" + assignUser );
             throw new IllegalArgumentException(
                     "assign null" + assignUser + title
             );
         }
-        System.out.println("startDate = " + startDate);
-        System.out.println("endDate = " + endDate);
-        System.out.println(
-                "end after start = " +
-                        endDate.isAfter(startDate)
-        );
+
         if(!endDate.isAfter(startDate)) {
             throw new IllegalArgumentException(
                     "Data zakończenia musi być późniejsza niż data rozpoczęcia"
@@ -83,7 +77,6 @@ public class TaskService {
         User assign = userRepository.findByEmail(assignUser.getEmail())
                 .orElseThrow(() -> new IllegalStateException("Nie znaleziono użytkownika"));
 
-        System.out.println("assign" + assign);
         Task task = new Task();
         task.setTitle(title);
         task.setDescription(description);
