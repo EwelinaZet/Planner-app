@@ -5,10 +5,9 @@ import com.planner.planner.dao.UserRepository;
 import com.planner.planner.dto.HouseholdMemberResponse;
 import com.planner.planner.entity.*;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
-
 import static java.util.Arrays.stream;
 
 @Service
@@ -21,6 +20,8 @@ public class HouseholdMemberService {
         this.userRepository = userRepository;
     }
 
+
+    @Transactional
     public List<HouseholdMemberResponse> findAllMembersInSameHouseholdAsUser(
             Long userId) {
 

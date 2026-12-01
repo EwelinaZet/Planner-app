@@ -42,11 +42,6 @@ public class HouseholdInvitationController {
        return householdInvitationService.getPreview(code);
     }
 
-    @PostMapping("/{code}/accept")
-    public boolean acceptInvitation(Long householdId, String email, InvitationStatus status, LocalDateTime now) {
-        return householdInvitationRepository.existsByHouseholdIdAndEmailAndStatusAndExpiresAtAfter(householdId, email, status, now);
-    }
-
     @GetMapping("/api/household-invitation")
     public List<InvitationResponse> list(Authentication authentication) {
         Long userId = userRepository.findByEmail(authentication.getName())
