@@ -3,23 +3,20 @@ package com.planner.planner.service;
 import com.planner.planner.dao.HouseholdMemberRepository;
 import com.planner.planner.dao.TaskRepository;
 import com.planner.planner.dao.UserRepository;
-import com.planner.planner.dto.HouseholdMemberResponse;
-import com.planner.planner.dto.TaskResponse;
-import com.planner.planner.entity.HouseholdMember;
-import com.planner.planner.entity.Task;
-import com.planner.planner.entity.TaskStatus;
-import com.planner.planner.entity.User;
-import jakarta.persistence.EntityNotFoundException;
+import com.planner.planner.entity.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 
 import static java.util.Arrays.stream;
-import static java.util.stream.Collectors.toList;
 
 @Service
 public class TaskService {
+    private static final Logger log = LoggerFactory.getLogger(TaskService.class);
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
     private final HouseholdMemberRepository householdMemberRepository;
@@ -38,12 +35,30 @@ public class TaskService {
 
     public List<Task> findAllAssignedTo(String userEmail) {
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new IllegalStateException("Nie znaleziono użytkownika"));
+                .orElseThrow(() -> new IllegalStateException("User not found"));
         return taskRepository.findAllByAssignedUser_Id(user.getId());
     }
 
-    public void toggle(Long id) {
-        Task task = taskRepository.findById(id).orElseThrow(() -> new IllegalStateException("Nie znaleziono zadania"));
+    public void toggle(Long id, String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new IllegalArgumentException("User not fund"));
+
+        HouseholdMember member = householdMemberRepository.findByUser(user)
+                .orElseThrow(() -> new IllegalArgumentException("Household not found"));
+
+        Task task = taskRepository.findByIdAndHousehold_Id(id, member.getHouseholdId())
+                .orElseThrow(() -> new IllegalArgumentException("Tasks not found"));
+
+        boolean isOwner = member.getRole() == HouseholdRole.OWNER;
+        boolean isAssigned = task.getAssignedUser() != null
+                && Objects.equals(task.getAssignedUser().getId(), user.getId());
+
+
+        if(!isOwner && !isAssigned) {
+            throw new IllegalArgumentException(
+                    "You don't have permissions to change status of this task"
+            );
+        }
 
         TaskStatus next = switch (task.getStatus()) {
             case TODO -> TaskStatus.IN_PROGRESS;
@@ -51,7 +66,7 @@ public class TaskService {
             case DONE -> TaskStatus.TODO;
         };
         task.setStatus(next);
-        taskRepository.save(task); // Bez tego (i bez @Transactional) zmiana statusu nie zostanie zapisana do bazy, bo sesja zamyka się po findById
+        taskRepository.save(task);
     }
 
     public void add(String title, String description, String userEmail, Instant startDate, Instant endDate, User assignUser) {
@@ -69,13 +84,13 @@ public class TaskService {
         }
 
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new IllegalStateException("Nie znaleziono użytkownika"));
+                .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika"));
 
         HouseholdMember member = householdMemberRepository.findByUser(user)
-                .orElseThrow(() -> new IllegalStateException("Użytkownik nie należy do żadnego gospodarstwa"));
+                .orElseThrow(() -> new IllegalArgumentException("Użytkownik nie należy do żadnego gospodarstwa"));
 
         User assign = userRepository.findByEmail(assignUser.getEmail())
-                .orElseThrow(() -> new IllegalStateException("Nie znaleziono użytkownika"));
+                .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika"));
 
         Task task = new Task();
         task.setTitle(title);
@@ -88,7 +103,26 @@ public class TaskService {
         taskRepository.save(task);
     }
 
-    public void delete(Long id) {
-        taskRepository.deleteById(id);
+    public void delete(Long id, String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new IllegalArgumentException("User not fund"));
+
+        HouseholdMember member = householdMemberRepository.findByUser(user)
+                .orElseThrow(() -> new IllegalArgumentException("Household not found"));
+
+        Task task = taskRepository.findByIdAndHousehold_Id(id, member.getHouseholdId())
+                .orElseThrow(() -> new IllegalArgumentException("Tasks not found"));
+
+        boolean isOwner = member.getRole() == HouseholdRole.OWNER;
+        boolean isAssigned = task.getAssignedUser() != null
+                && Objects.equals(task.getAssignedUser().getId(), user.getId());
+
+        if(!isOwner && !isAssigned) {
+            throw new IllegalArgumentException(
+                    "You don't have permissions to remove this task"
+            );
+        }
+
+        taskRepository.delete(task);
     }
 }
