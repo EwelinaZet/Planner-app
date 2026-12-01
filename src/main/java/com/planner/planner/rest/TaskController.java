@@ -42,13 +42,13 @@ public class TaskController {
     }
 
     @PostMapping("/{id}/toggle")
-    public void toggle(@PathVariable Long id) {
-        taskService.toggle(id);
+    public void toggle(@PathVariable Long id, Principal principal) {
+        taskService.toggle(id, principal.getName());
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        taskService.delete(id);
+    public void delete(@PathVariable Long id, Principal principal) {
+        taskService.delete(id, principal.getName());
     }
 }

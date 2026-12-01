@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findAllByAssignedUser_IdAndStartDateLessThanAndEndDateGreaterThan(
@@ -16,4 +17,6 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findAllByAssignedUser_Id(
             Long userId
     );
+
+    Optional<Task> findByIdAndHousehold_Id(Long id, Long householdId);
 }
