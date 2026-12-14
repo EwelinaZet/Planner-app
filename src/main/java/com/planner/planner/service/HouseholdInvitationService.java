@@ -7,7 +7,6 @@ import com.planner.planner.dto.InvitationPreviewResponse;
 import com.planner.planner.dto.InvitationResponse;
 import com.planner.planner.entity.*;
 import jakarta.persistence.EntityNotFoundException;
-import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,12 +15,8 @@ import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 @Service
 public class HouseholdInvitationService {
-    private static final Logger log = LoggerFactory.getLogger(HouseholdMemberService.class);
 
     private static final int EXPIRATION_DAYS = 7;
     private final SecureRandom secureRandom = new SecureRandom();

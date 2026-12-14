@@ -36,7 +36,7 @@ public class TaskService {
 
     @Transactional
     public void toggle(Long id, String userEmail) {
-        Task task = findTaskUserCanModify(userEmail, id);
+        Task task = findTaskUserCanModify(id, userEmail);
 
         TaskStatus next = switch (task.getStatus()) {
             case TODO -> TaskStatus.IN_PROGRESS;
@@ -44,7 +44,6 @@ public class TaskService {
             case DONE -> TaskStatus.TODO;
         };
         task.setStatus(next);
-        taskRepository.save(task);
     }
 
     public void add(String title, String description, String userEmail, Instant startDate, Instant endDate, User assignUser) {
@@ -83,12 +82,12 @@ public class TaskService {
 
     @Transactional
     public void delete(Long id, String userEmail) {
-        Task task = findTaskUserCanModify(userEmail, id);
+        Task task = findTaskUserCanModify(id, userEmail);
 
         taskRepository.delete(task);
     }
 
-    private Task findTaskUserCanModify(String userEmail, Long id) {
+    private Task findTaskUserCanModify(Long id,String userEmail) {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
@@ -105,7 +104,7 @@ public class TaskService {
 
         if(!isOwner && !isAssigned) {
             throw new IllegalArgumentException(
-                    "You don't have permissions to change status of this task"
+                    "You don't have permissions to modify this task"
             );
         }
         return task;

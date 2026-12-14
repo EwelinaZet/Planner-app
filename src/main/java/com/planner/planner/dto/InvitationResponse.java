@@ -2,7 +2,6 @@ package com.planner.planner.dto;
 
 import com.planner.planner.entity.HouseholdInvitation;
 import com.planner.planner.entity.InvitationStatus;
-
 import java.time.LocalDateTime;
 
 public record InvitationResponse(

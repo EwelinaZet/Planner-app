@@ -1,7 +1,6 @@
 package com.planner.planner.entity;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
 
 @Entity

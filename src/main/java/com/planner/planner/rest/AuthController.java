@@ -6,7 +6,6 @@ import com.planner.planner.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
 import java.security.Principal;
 import java.util.Map;
 
