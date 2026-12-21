@@ -13,18 +13,13 @@ import java.util.List;
 @RequestMapping("/api/household-members")
 public class HouseholdMemberController {
     private final HouseholdMemberService householdMemberService;
-    private final UserRepository userRepository;
 
     public HouseholdMemberController(HouseholdMemberService householdMemberService, UserRepository userRepository) {
         this.householdMemberService = householdMemberService;
-        this.userRepository = userRepository;
     }
 
     @GetMapping
-    public List<HouseholdMemberResponse> list(Authentication authentication) {
-        Long userId = userRepository.findByEmail(authentication.getName())
-                .orElseThrow(() -> new RuntimeException("User not found: " + authentication.getName()))
-                .getId();
-        return householdMemberService.findAllMembersInSameHouseholdAsUser(userId);
+    public List<HouseholdMemberResponse> list() {
+        return householdMemberService.findAllMembersInSameHouseholdAsUser();
     }
 }

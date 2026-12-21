@@ -7,6 +7,8 @@ import com.planner.planner.dto.InvitationPreviewResponse;
 import com.planner.planner.dto.InvitationResponse;
 import com.planner.planner.entity.*;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -121,7 +123,13 @@ public class HouseholdInvitationService {
     }
 
     @Transactional(readOnly = true)
-    public List<InvitationResponse> findAllForUserHousehold(Long userId) {
+    public List<InvitationResponse> findAllForUserHousehold() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        Long userId = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new RuntimeException("User not found: " + authentication.getName()))
+                .getId();
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));

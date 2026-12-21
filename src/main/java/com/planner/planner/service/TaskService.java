@@ -46,11 +46,13 @@ public class TaskService {
         task.setStatus(next);
     }
 
-    public void add(String title, String description, String userEmail, Instant startDate, Instant endDate, User assignUser) {
+    public void add(String title, String description, String userEmail, Instant startDate, Instant endDate, Long assignedUserId) {
+        User assignedUser = userRepository.findById(assignedUserId)
+                .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika"));
 
-        if (assignUser == null) {
+        if (assignedUser == null) {
             throw new IllegalArgumentException(
-                    "assign null" + assignUser + title
+                    "assign null" + assignedUser + title
             );
         }
 
@@ -66,7 +68,7 @@ public class TaskService {
         HouseholdMember member = householdMemberRepository.findByUser(user)
                 .orElseThrow(() -> new IllegalArgumentException("Użytkownik nie należy do żadnego gospodarstwa"));
 
-        User assign = userRepository.findByEmail(assignUser.getEmail())
+        User assign = userRepository.findByEmail(assignedUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika"));
 
         Task task = new Task();

@@ -17,19 +17,15 @@ import java.util.List;
 public class CalendarController {
 
     private final CalendarService calendarService;
-    private final UserRepository userRepository;
 
-    public CalendarController(CalendarService calendarService, UserRepository userRepository) {
+
+    public CalendarController(CalendarService calendarService) {
         this.calendarService = calendarService;
-        this.userRepository = userRepository;
+
     }
 
     @GetMapping("/events")
-    public List<CalendarEvent> getEvents(@RequestParam Instant from, @RequestParam Instant to,
-                                         Authentication authentication) {
-        Long userId = userRepository.findByEmail(authentication.getName())
-                .orElseThrow(() -> new RuntimeException("User not found: " + authentication.getName()))
-                .getId();
-        return calendarService.getEvents(userId, from, to);
+    public List<CalendarEvent> getEvents(@RequestParam Instant from, @RequestParam Instant to) {
+        return calendarService.getEvents(from, to);
     }
 }

@@ -4,7 +4,7 @@ import com.planner.planner.dao.*;
 import com.planner.planner.dto.InvitationRegisterRequest;
 import com.planner.planner.dto.RegisterRequest;
 import com.planner.planner.entity.*;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
