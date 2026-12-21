@@ -15,11 +15,9 @@ import java.util.List;
 @RestController
 public class HouseholdInvitationController {
     private final HouseholdInvitationService householdInvitationService;
-    private final UserRepository userRepository;
 
-    public HouseholdInvitationController(HouseholdInvitationService householdInvitationService, HouseholdInvitationRepository householdInvitationRepository, UserRepository userRepository) {
+    public HouseholdInvitationController(HouseholdInvitationService householdInvitationService, HouseholdInvitationRepository householdInvitationRepository) {
         this.householdInvitationService = householdInvitationService;
-        this.userRepository = userRepository;
     }
 
     @PostMapping("/api/household-invitation")
@@ -34,10 +32,7 @@ public class HouseholdInvitationController {
     }
 
     @GetMapping("/api/household-invitation")
-    public List<InvitationResponse> list(Authentication authentication) {
-        Long userId = userRepository.findByEmail(authentication.getName())
-                .orElseThrow(() -> new RuntimeException("User not found: " + authentication.getName()))
-                .getId();
-        return householdInvitationService.findAllForUserHousehold(userId);
+    public List<InvitationResponse> list() {
+        return householdInvitationService.findAllForUserHousehold();
     }
 }

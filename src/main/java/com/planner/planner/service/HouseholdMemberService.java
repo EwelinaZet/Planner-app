@@ -6,6 +6,8 @@ import com.planner.planner.dto.HouseholdMemberResponse;
 import com.planner.planner.entity.*;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -21,8 +23,13 @@ public class HouseholdMemberService {
 
 
     @Transactional
-    public List<HouseholdMemberResponse> findAllMembersInSameHouseholdAsUser(
-            Long userId) {
+    public List<HouseholdMemberResponse> findAllMembersInSameHouseholdAsUser() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        Long userId = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new RuntimeException("User not found: " + authentication.getName()))
+                .getId();
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->

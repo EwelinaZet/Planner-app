@@ -17,11 +17,9 @@ import java.util.List;
 @RequestMapping("/api/tasks")
 public class TaskController {
     private final TaskService taskService;
-    private final UserRepository userRepository;
 
     public TaskController(TaskService taskService, UserRepository userRepository) {
         this.taskService = taskService;
-        this.userRepository = userRepository;
     }
 
     @Transactional
@@ -33,11 +31,8 @@ public class TaskController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public void add(@Valid @RequestBody TaskRequest request, Principal principal) {
-        User assignedUser = userRepository.findById(request.assignedUserId())
-                .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika"));
-
         taskService.add(request.title(), request.description(), principal.getName(),
-                request.startDate(), request.endDate(), assignedUser);
+                request.startDate(), request.endDate(), request.assignedUserId());
     }
 
     @PostMapping("/{id}/toggle")
